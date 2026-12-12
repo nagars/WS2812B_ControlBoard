@@ -7,7 +7,7 @@
 #define D4PIN       22      // Pin D4 on XIAO ESP32C6
 #define D5PIN       23      
 
-#define NUMPIXELS 300//60        // Number of NeoPixels in your strip or ring 
+#define NUMPIXELS 60        // Number of NeoPixels in your strip or ring 
 #define LED_PIN   15        // On Board LED
 
 //uint8_t stripPins [] = {D4PIN, D3PIN, D2PIN, D1PIN, D0PIN};
@@ -30,7 +30,7 @@ neoMatrix ledMatrix(ledArr, std::size(ledArr));
 void setup() {
   ledMatrix.begin();
   ledMatrix.show();
-  ledMatrix.setBrightness(50);
+  //ledMatrix.setBrightness(50);
   pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
 }

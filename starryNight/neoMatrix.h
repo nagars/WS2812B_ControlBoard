@@ -16,9 +16,14 @@ on,
 starryNight,
 rain,
 wave,
-dropplet,
 PATTERN_NUM,
 }e_patterns;
+
+typedef struct {
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+} s_rgb;
 
 typedef struct {
     uint16_t hue;
@@ -32,7 +37,7 @@ class neoMatrix{
 
     void begin();
     void show();
-    void setBrightness(uint8_t brightness);
+    //void setBrightness(uint8_t brightness);
     void setMode(e_patterns);
 
     void executePattern();
@@ -42,8 +47,10 @@ class neoMatrix{
     size_t numCols;
     uint8_t mode;
 
-    void offPattern();
-    void onPattern(s_hsv hsv);
+    void offPatternHSV(s_hsv hsv={0, 0, 0});
+    void onPatternHSV(s_hsv hsv={0, 0, MAX_BRIGHTNESS});
+    void offPatternRGB(s_rgb rgb = {0, 0, 0});
+    void onPatternRGB(s_rgb rgb = {MAX_BRIGHTNESS, MAX_BRIGHTNESS, MAX_BRIGHTNESS});
 };
 
 #endif
