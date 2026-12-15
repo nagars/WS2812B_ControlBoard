@@ -18,15 +18,6 @@ void neoMatrix::show(){
     }
 }
 
-//void neoMatrix::setBrightness(uint8_t brightness){
-//    if(brightness >= MAX_BRIGHTNESS)
-//        brightness = MAX_BRIGHTNESS;
-//
-//    for(size_t n = 0; n < numCols; n++){
-//        ledMatrix[n].setBrightness(brightness);
-//    }
-//}
-
 void neoMatrix::setMode(e_patterns modeSetting){
     if((modeSetting >= off) && (modeSetting < PATTERN_NUM)){
         mode = modeSetting;
@@ -35,13 +26,32 @@ void neoMatrix::setMode(e_patterns modeSetting){
     }
 }
 
+void neoMatrix::setBrightnessPercent(uint8_t brightness){
+  if(brightness > 100)
+    brightness = 100;
+
+  setBrightness(brightness/100*MAX_BRIGHTNESS);
+}
+
+void neoMatrix::setBrightness(uint8_t brightness){
+  if(brightness >= MAX_BRIGHTNESS)
+    brightness = MAX_BRIGHTNESS;
+  
+  colour.value = brightness;
+}
+
+void neoMatrix::setColour(uint16_t hue, uint8_t saturation){
+  colour.hue = hue;
+  colour.saturation = saturation;
+}
+
 void neoMatrix::executePattern(){
     switch(mode){
         case off:
-            offPatternHSV();
+            offPattern();
             break;
         case on:
-            onPatternHSV();
+            onPattern();
             break;
         case starryNight:
 
@@ -62,6 +72,18 @@ void neoMatrix::executePattern(){
 //    
 //}
 
+
+
+void neoMatrix::starryNightPatternHSV(){
+
+  
+}
+
+void neoMatrix::offPattern(){
+  
+  offPatternHSV(colour);
+}
+
 void neoMatrix::offPatternHSV(s_hsv hsv) {
     if (numCols == 0) return;
     
@@ -76,6 +98,11 @@ void neoMatrix::offPatternHSV(s_hsv hsv) {
         show();
         delay(10);
     }
+}
+
+void neoMatrix::onPattern(){
+
+  onPatternHSV(colour);
 }
 
 void neoMatrix::onPatternHSV(s_hsv hsv) {
@@ -94,32 +121,32 @@ void neoMatrix::onPatternHSV(s_hsv hsv) {
     }
 }
 
-void neoMatrix::offPatternRGB(s_rgb rgb) {
-  if (numCols == 0) return;
-  
-  uint32_t color = Adafruit_NeoPixel::gamma32(
-      Adafruit_NeoPixel::Color(rgb.r, rgb.g, rgb.b));
-      
-  for (uint16_t n = 0; n < ledMatrix[0].numPixels(); n++) {
-    for (size_t col = 0; col < numCols; col++) {
-      ledMatrix[col].setPixelColor(n, color);
-    }
-    show();
-    delay(10);
-  }
-}
-
-void neoMatrix::onPatternRGB(s_rgb rgb) {
-  if (numCols == 0) return;
-  
-  uint32_t color = Adafruit_NeoPixel::gamma32(
-      Adafruit_NeoPixel::Color(rgb.r, rgb.g, rgb.b));
-      
-  for (uint16_t n = 0; n < ledMatrix[0].numPixels(); n++) {
-    for (size_t col = 0; col < numCols; col++) {
-      ledMatrix[col].setPixelColor(n, color);
-    }
-    show();
-    delay(10);
-  }
-}
+//void neoMatrix::offPatternRGB(s_rgb rgb) {
+//  if (numCols == 0) return;
+//  
+//  uint32_t color = Adafruit_NeoPixel::gamma32(
+//      Adafruit_NeoPixel::Color(rgb.r, rgb.g, rgb.b));
+//      
+//  for (uint16_t n = 0; n < ledMatrix[0].numPixels(); n++) {
+//    for (size_t col = 0; col < numCols; col++) {
+//      ledMatrix[col].setPixelColor(n, color);
+//    }
+//    show();
+//    delay(10);
+//  }
+//}
+//
+//void neoMatrix::onPatternRGB(s_rgb rgb) {
+//  if (numCols == 0) return;
+//  
+//  uint32_t color = Adafruit_NeoPixel::gamma32(
+//      Adafruit_NeoPixel::Color(rgb.r, rgb.g, rgb.b));
+//      
+//  for (uint16_t n = 0; n < ledMatrix[0].numPixels(); n++) {
+//    for (size_t col = 0; col < numCols; col++) {
+//      ledMatrix[col].setPixelColor(n, color);
+//    }
+//    show();
+//    delay(10);
+//  }
+//}

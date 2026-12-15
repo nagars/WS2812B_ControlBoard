@@ -37,8 +37,10 @@ class neoMatrix{
 
     void begin();
     void show();
-    //void setBrightness(uint8_t brightness);
-    void setMode(e_patterns);
+    void setBrightnessPercent(uint8_t brightness);
+    void setMode(e_patterns modeSetting);
+    void setColour(uint16_t hue, uint8_t saturation);
+    
 
     void executePattern();
 
@@ -46,11 +48,17 @@ class neoMatrix{
     Adafruit_NeoPixel* ledMatrix;
     size_t numCols;
     uint8_t mode;
+    s_hsv colour = {0, 0, 0};
 
-    void offPatternHSV(s_hsv hsv={0, 0, 0});
-    void onPatternHSV(s_hsv hsv={0, 0, MAX_BRIGHTNESS});
-    void offPatternRGB(s_rgb rgb = {0, 0, 0});
-    void onPatternRGB(s_rgb rgb = {MAX_BRIGHTNESS, MAX_BRIGHTNESS, MAX_BRIGHTNESS});
+    void offPatternHSV(s_hsv hsv);
+    void offPattern();
+    void onPatternHSV(s_hsv hsv);
+    void onPattern();
+//    void offPatternRGB(s_rgb rgb = {0, 0, 0});
+//    void onPatternRGB(s_rgb rgb = {MAX_BRIGHTNESS, MAX_BRIGHTNESS, MAX_BRIGHTNESS});
+    void starryNightPatternHSV(void);
+    void setBrightness(uint8_t brightness);
+
 };
 
 #endif
