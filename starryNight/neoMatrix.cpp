@@ -26,24 +26,49 @@ void neoMatrix::setMode(e_patterns modeSetting){
     }
 }
 
-void neoMatrix::setBrightnessPercent(uint8_t brightness){
-  if(brightness > 100)
-    brightness = 100;
 
-  setBrightness(brightness/100*MAX_BRIGHTNESS);
-}
-
-void neoMatrix::setBrightness(uint8_t brightness){
-  if(brightness >= MAX_BRIGHTNESS)
+void neoMatrix::setBrightnessNeo(uint8_t brightness){
+  if(brightness > MAX_BRIGHTNESS)
     brightness = MAX_BRIGHTNESS;
   
   colour.value = brightness;
 }
 
-void neoMatrix::setColour(uint16_t hue, uint8_t saturation){
+void neoMatrix::setBrightness(uint8_t brightness){
+  if(brightness > 100)
+    brightness = 100;
+
+  s_hsv hsv = {0, 0, brightness};
+  s_hsv hsv_convert = convertHSVtoNEO(hsv);
+  setBrightnessNeo(hsv_convert.value);
+  
+}
+
+void neoMatrix::setColourNeo(uint16_t hue, uint8_t saturation){
+  if (saturation > MAX_SATURATION)
+    saturation = MAX_SATURATION;
+
+  if (hue > MAX_HUE)
+    hue = MAX_HUE;
+
   colour.hue = hue;
   colour.saturation = saturation;
 }
+
+void neoMatrix::setColour(uint16_t hue, uint8_t saturation){
+  if (hue > 360)
+    hue = 360;
+  if (saturation > 100)
+    saturation = 100;
+  
+  s_hsv hsv = {hue, saturation, 0};
+  s_hsv hsv_convert = convertHSVtoNEO(hsv);
+  setColourNeo(hsv_convert.hue, hsv_convert.saturation);
+  
+}
+
+
+
 
 void neoMatrix::executePattern(){
     switch(mode){
@@ -67,21 +92,15 @@ void neoMatrix::executePattern(){
             break;
     }
 }
-//
-//void neoMatrix::starryNight(){
-//    
-//}
-
-
 
 void neoMatrix::starryNightPatternHSV(){
 
-  
 }
 
 void neoMatrix::offPattern(){
-  
-  offPatternHSV(colour);
+
+  s_hsv hsv = {0,0,0};
+  offPatternHSV(hsv);
 }
 
 void neoMatrix::offPatternHSV(s_hsv hsv) {
@@ -102,10 +121,23 @@ void neoMatrix::offPatternHSV(s_hsv hsv) {
 
 void neoMatrix::onPattern(){
 
-  onPatternHSV(colour);
+  onPatternNeoHSV(colour);
 }
 
 void neoMatrix::onPatternHSV(s_hsv hsv) {
+
+  if (hsv.hue > 360)
+    hsv.hue = 360;
+  if (hsv.saturation > 100)
+    hsv.saturation = 100;
+  if (hsv.value > 100)
+    hsv.value = 100;
+
+  s_hsv hsv_convert = convertHSVtoNEO(hsv);
+  onPatternNeoHSV(hsv_convert);
+}
+
+void neoMatrix::onPatternNeoHSV(s_hsv hsv) {
     if (numCols == 0) return;
     
     uint32_t color = Adafruit_NeoPixel::gamma32(
@@ -121,32 +153,12 @@ void neoMatrix::onPatternHSV(s_hsv hsv) {
     }
 }
 
-//void neoMatrix::offPatternRGB(s_rgb rgb) {
-//  if (numCols == 0) return;
-//  
-//  uint32_t color = Adafruit_NeoPixel::gamma32(
-//      Adafruit_NeoPixel::Color(rgb.r, rgb.g, rgb.b));
-//      
-//  for (uint16_t n = 0; n < ledMatrix[0].numPixels(); n++) {
-//    for (size_t col = 0; col < numCols; col++) {
-//      ledMatrix[col].setPixelColor(n, color);
-//    }
-//    show();
-//    delay(10);
-//  }
-//}
-//
-//void neoMatrix::onPatternRGB(s_rgb rgb) {
-//  if (numCols == 0) return;
-//  
-//  uint32_t color = Adafruit_NeoPixel::gamma32(
-//      Adafruit_NeoPixel::Color(rgb.r, rgb.g, rgb.b));
-//      
-//  for (uint16_t n = 0; n < ledMatrix[0].numPixels(); n++) {
-//    for (size_t col = 0; col < numCols; col++) {
-//      ledMatrix[col].setPixelColor(n, color);
-//    }
-//    show();
-//    delay(10);
-//  }
-//}
+s_hsv neoMatrix::convertHSVtoNEO(s_hsv hsv){
+
+  s_hsv neoHSV;
+  neoHSV.hue = float(hsv.hue / 360.0)*MAX_HUE;
+  neoHSV.saturation = float(hsv.saturation / 100.0)*MAX_SATURATION;
+  neoHSV.value = float(hsv.value / 100.0)*255;
+
+  return neoHSV;
+}

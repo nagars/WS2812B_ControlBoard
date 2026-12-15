@@ -29,7 +29,8 @@ neoMatrix ledMatrix(ledArr, std::size(ledArr));
 void setup() {
   ledMatrix.begin();
   ledMatrix.show();
-  ledMatrix.setBrightnessPercent(50);
+  ledMatrix.setBrightness(100);
+  ledMatrix.setColour(0,100);
   pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
 }

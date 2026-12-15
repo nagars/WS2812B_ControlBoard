@@ -20,12 +20,6 @@ PATTERN_NUM,
 }e_patterns;
 
 typedef struct {
-  uint8_t r;
-  uint8_t g;
-  uint8_t b;
-} s_rgb;
-
-typedef struct {
     uint16_t hue;
     uint8_t saturation;
     uint8_t value;
@@ -37,27 +31,34 @@ class neoMatrix{
 
     void begin();
     void show();
-    void setBrightnessPercent(uint8_t brightness);
     void setMode(e_patterns modeSetting);
-    void setColour(uint16_t hue, uint8_t saturation);
     
+    void setColour(uint16_t hue, uint8_t saturation);
+    void setBrightness(uint8_t brightness);
 
     void executePattern();
+    void offPatternHSV(s_hsv hsv);
 
     private:
     Adafruit_NeoPixel* ledMatrix;
     size_t numCols;
     uint8_t mode;
-    s_hsv colour = {0, 0, 0};
+    s_hsv colour = {0, MAX_SATURATION, MAX_BRIGHTNESS};
 
-    void offPatternHSV(s_hsv hsv);
     void offPattern();
+
     void onPatternHSV(s_hsv hsv);
+    void onPatternNeoHSV(s_hsv hsv);
     void onPattern();
-//    void offPatternRGB(s_rgb rgb = {0, 0, 0});
-//    void onPatternRGB(s_rgb rgb = {MAX_BRIGHTNESS, MAX_BRIGHTNESS, MAX_BRIGHTNESS});
+
+    void starryNightPattern(void);
     void starryNightPatternHSV(void);
-    void setBrightness(uint8_t brightness);
+    
+    void setBrightnessNeo(uint8_t brightness);
+    void setColourNeo(uint16_t hue, uint8_t saturation);
+
+
+    s_hsv convertHSVtoNEO(s_hsv hsv);
 
 };
 
