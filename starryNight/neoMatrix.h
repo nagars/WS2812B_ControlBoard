@@ -5,9 +5,6 @@
 
 // Brightness ranges from 0 to 255
 #define MAX_BRIGHTNESS_HARDWARE_CAP 127
-#define MAX_BRIGHTNESS 255
-#define MAX_SATURATION 255
-#define MAX_HUE        255  // FastLED uses 8-bit hue (0-255)
 
 // Different lighting patterns
 typedef enum {
@@ -37,14 +34,13 @@ public:
     void setBrightness(uint8_t brightness);
 
     void executePattern();
-    void offPatternHSV(s_hsv hsv);
 
 private:
     CRGB* leds;
     size_t numCols;
     size_t numPixels;
     uint8_t mode;
-    s_hsv colour = {0, MAX_SATURATION, MAX_BRIGHTNESS};
+    s_hsv colour = {0, 100, 100};   // 0-360, 0-100, 0-100
 
     inline CRGB& pixelAt(size_t col, size_t row) {
         return leds[col * numPixels + row];
@@ -53,15 +49,18 @@ private:
     void offPattern();
 
     void onPatternHSV(s_hsv hsv);
-    void onPatternFastLEDHSV(s_hsv hsv);
     void onPattern();
 
     void starryNightPattern(void);
-    void starryNightPatternHSV(void);
+    void starryNightPatternHSV(s_hsv hsv);
 
-    void setBrightnessFastLED(uint8_t brightness);
-    void setColourFastLED(uint8_t hue, uint8_t saturation);
+    void rainPattern(void);
+    void rainPatternHSV(s_hsv hsv);
 
+    void wavePattern(void);
+    void wavePatternHSV(s_hsv hsv);
+
+    s_hsv checkLimits(s_hsv hsv);
     s_hsv convertHSVtoFastLED(s_hsv hsv);
 };
 

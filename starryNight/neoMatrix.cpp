@@ -23,28 +23,11 @@ void neoMatrix::setMode(e_patterns modeSetting) {
     }
 }
 
-void neoMatrix::setBrightnessFastLED(uint8_t brightness) {
-    if (brightness > MAX_BRIGHTNESS)
-        brightness = MAX_BRIGHTNESS;
-
-    colour.value = brightness;
-}
-
 void neoMatrix::setBrightness(uint8_t brightness) {
     if (brightness > 100)
         brightness = 100;
 
-    s_hsv hsv = {0, 0, brightness};
-    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
-    setBrightnessFastLED(hsv_convert.value);
-}
-
-void neoMatrix::setColourFastLED(uint8_t hue, uint8_t saturation) {
-    if (saturation > MAX_SATURATION)
-        saturation = MAX_SATURATION;
-
-    colour.hue = hue;
-    colour.saturation = saturation;
+   colour.value = brightness;
 }
 
 void neoMatrix::setColour(uint16_t hue, uint8_t saturation) {
@@ -52,10 +35,9 @@ void neoMatrix::setColour(uint16_t hue, uint8_t saturation) {
         hue = 360;
     if (saturation > 100)
         saturation = 100;
-
-    s_hsv hsv = {hue, saturation, 0};
-    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
-    setColourFastLED(hsv_convert.hue, hsv_convert.saturation);
+    
+    colour.hue = hue;
+    colour.saturation = saturation;
 }
 
 void neoMatrix::executePattern() {
@@ -67,26 +49,52 @@ void neoMatrix::executePattern() {
             onPattern();
             break;
         case starryNight:
+            starryNightPattern();
             break;
         case rain:
+            rainPattern();
             break;
         case wave:
+            wavePattern();
             break;
         default:
             break;
     }
 }
 
-void neoMatrix::starryNightPatternHSV() {
+void neoMatrix::starryNightPattern(){
+  starryNightPatternHSV(colour);
+}
+
+void neoMatrix::starryNightPatternHSV(s_hsv hsv) {
+    if (numCols == 0) return;
+    hsv = checkLimits(hsv);
+    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
+}
+
+void neoMatrix::rainPattern(){
+  rainPatternHSV(colour);
+}
+
+void neoMatrix::rainPatternHSV(s_hsv hsv) {
+    if (numCols == 0) return;
+    hsv = checkLimits(hsv);
+    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
+}
+
+void neoMatrix::wavePattern(){
+  wavePatternHSV(colour);
+}
+
+void neoMatrix::wavePatternHSV(s_hsv hsv) {
+    if (numCols == 0) return;
+    hsv = checkLimits(hsv);
+    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
 }
 
 void neoMatrix::offPattern() {
-    s_hsv hsv = {0, 0, 0};
-    offPatternHSV(hsv);
-}
-
-void neoMatrix::offPatternHSV(s_hsv hsv) {
     if (numCols == 0) return;
+    s_hsv hsv = {0, 0, 0};
 
     CRGB color = CHSV((uint8_t)hsv.hue, hsv.saturation, hsv.value);
     color.nscale8_video(255);
@@ -101,26 +109,16 @@ void neoMatrix::offPatternHSV(s_hsv hsv) {
 }
 
 void neoMatrix::onPattern() {
-    onPatternFastLEDHSV(colour);
+    onPatternHSV(colour);
 }
 
 void neoMatrix::onPatternHSV(s_hsv hsv) {
-    if (hsv.hue > 360)
-        hsv.hue = 360;
-    if (hsv.saturation > 100)
-        hsv.saturation = 100;
-    if (hsv.value > 100)
-        hsv.value = 100;
-
-    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
-    onPatternFastLEDHSV(hsv_convert);
-}
-
-void neoMatrix::onPatternFastLEDHSV(s_hsv hsv) {
     if (numCols == 0) return;
+    hsv = checkLimits(hsv);
+    s_hsv hsv_convert = convertHSVtoFastLED(hsv);
 
     // Convert 8-bit CHSV to RGB and apply gamma correction
-    CRGB color = CHSV((uint8_t)hsv.hue, hsv.saturation, hsv.value);
+    CRGB color = CHSV((uint8_t)hsv_convert.hue, hsv_convert.saturation, hsv_convert.value);
     color = applyGamma_video(color, 2.6f);
 
     for (uint16_t n = 0; n < numPixels; n++) {
@@ -132,11 +130,22 @@ void neoMatrix::onPatternFastLEDHSV(s_hsv hsv) {
     }
 }
 
+s_hsv neoMatrix::checkLimits(s_hsv hsv){
+    if (hsv.hue > 360)
+        hsv.hue = 360;
+    if (hsv.saturation > 100)
+        hsv.saturation = 100;
+    if (hsv.value > 100)
+        hsv.value = 100;
+
+    return hsv;
+}
+
 s_hsv neoMatrix::convertHSVtoFastLED(s_hsv hsv) {
     s_hsv flHSV;
-    flHSV.hue = uint8_t((hsv.hue / 360.0f) * MAX_HUE);
-    flHSV.saturation = uint8_t((hsv.saturation / 100.0f) * MAX_SATURATION);
-    flHSV.value = uint8_t((hsv.value / 100.0f) * 255);
+    flHSV.hue = ((uint16_t)(hsv.hue % 360) * 256) / 360;
+    flHSV.saturation = ((uint16_t)hsv.saturation * 255) / 100;
+    flHSV.value = ((uint16_t)hsv.value * 255) / 100;
 
     return flHSV;
 }
