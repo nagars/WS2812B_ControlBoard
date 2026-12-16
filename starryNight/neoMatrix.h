@@ -8,8 +8,8 @@
 
 // Different lighting patterns
 typedef enum {
-    off,
-    on,
+    on = 0x0A,
+    off = 0x0B,
     starryNight,
     rain,
     wave,
@@ -26,6 +26,7 @@ class neoMatrix {
 public:
     neoMatrix(CRGB* _leds, size_t _numCols, size_t _numPixels);
 
+    void init();
     void begin();
     void show();
     void setMode(e_patterns modeSetting);

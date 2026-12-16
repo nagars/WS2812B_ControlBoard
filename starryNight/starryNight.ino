@@ -1,45 +1,45 @@
 #include "neoMatrix.h"
+#include "tcpClient.h"
 
-#define D0PIN       0
-#define D1PIN       1
-#define D2PIN       2
-#define D3PIN       21
-#define D4PIN       22      // Pin D4 on XIAO ESP32C6
-
-#define NUMCOLS     5
-#define NUMPIXELS   60      // Number of LEDs per column
 #define LED_PIN     15      // On-Board LED
 
-CRGB leds[NUMCOLS][NUMPIXELS];
-neoMatrix ledMatrix(&leds[0][0], NUMCOLS, NUMPIXELS);
-
+extern neoMatrix ledMatrix;
+RxMessage cmd;
+    
 void setup() {
-    // Register each column strip with its raw GPIO pin
-    FastLED.addLeds<WS2812B, D4PIN, GRB>(leds[0], NUMPIXELS);
-    FastLED.addLeds<WS2812B, D3PIN, GRB>(leds[1], NUMPIXELS);
-    FastLED.addLeds<WS2812B, D2PIN, GRB>(leds[2], NUMPIXELS);
-    FastLED.addLeds<WS2812B, D1PIN, GRB>(leds[3], NUMPIXELS);
-    FastLED.addLeds<WS2812B, D0PIN, GRB>(leds[4], NUMPIXELS);
+    Serial.begin(115200);
+    pinMode(LED_PIN, OUTPUT);
 
-    // Caps final output at 50% (127/255) AFTER gamma is calculated
-    FastLED.setBrightness(MAX_BRIGHTNESS_HARDWARE_CAP);
-
-    ledMatrix.begin();
-    ledMatrix.show();
+    ledMatrix.init();
     ledMatrix.setBrightness(100);
     ledMatrix.setColour(45, 100);
+    ledMatrix.setMode(e_patterns::on);
+    ledMatrix.executePattern();
 
-    pinMode(LED_PIN, OUTPUT);
-    Serial.begin(115200);
+    tcpInit();
 }
 
 void loop() {
-    ledMatrix.setMode(e_patterns::on);
-    ledMatrix.executePattern();
-    delay(10);
+    memset(&cmd, 0, sizeof(cmd));
+    
+    if(tcpGetMsg(cmd)){
+      // new command
+      long value = strtol(cmd.data, nullptr, 16);   // Convert hex string to int
+      e_patterns mode = static_cast<e_patterns>(value); 
+      if(mode < PATTERN_NUM){
+         Serial.printf("[App Thread] Setting Mode: %d\n", mode);
+        ledMatrix.setMode(mode);
+      }
+    }
 
-    ledMatrix.setMode(e_patterns::off);
     ledMatrix.executePattern();
+  
+//    ledMatrix.setMode(e_patterns::on);
+//    ledMatrix.executePattern();
+//    delay(10);
+//
+//    ledMatrix.setMode(e_patterns::off);
+//    ledMatrix.executePattern();
     digitalWrite(LED_PIN, !digitalRead(LED_PIN));
     delay(1000);
 }

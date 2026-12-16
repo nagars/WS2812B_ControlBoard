@@ -1,11 +1,40 @@
 #include "neoMatrix.h"
 #include <Arduino.h>
 
+#define D0PIN       0
+#define D1PIN       1
+#define D2PIN       2
+#define D3PIN       21
+#define D4PIN       22      // Pin D4 on XIAO ESP32C6
+
+#define NUMCOLS     5
+#define NUMPIXELS   60      // Number of LEDs per column
+
+
+CRGB leds[NUMCOLS * NUMPIXELS];
+neoMatrix ledMatrix(leds, NUMCOLS, NUMPIXELS);
+
 neoMatrix::neoMatrix(CRGB* _leds, size_t _numCols, size_t _numPixels) :
     leds(_leds),
     numCols(_numCols),
     numPixels(_numPixels),
     mode(e_patterns::off) {}
+
+void neoMatrix::init(){
+    
+    // Register each column strip with its raw GPIO pin
+    FastLED.addLeds<WS2812B, D4PIN, GRB>(leds + 0 * numPixels, numPixels);
+    FastLED.addLeds<WS2812B, D3PIN, GRB>(leds + 1 * numPixels, numPixels);
+    FastLED.addLeds<WS2812B, D2PIN, GRB>(leds + 2 * numPixels, numPixels);
+    FastLED.addLeds<WS2812B, D1PIN, GRB>(leds + 3 * numPixels, numPixels);
+    FastLED.addLeds<WS2812B, D0PIN, GRB>(leds + 4 * numPixels, numPixels);
+
+    // Caps final output at 50% (127/255) AFTER gamma is calculated
+    FastLED.setBrightness(MAX_BRIGHTNESS_HARDWARE_CAP);
+
+    begin();
+    show();
+}
 
 void neoMatrix::begin() {
     FastLED.clear(true);
@@ -16,11 +45,11 @@ void neoMatrix::show() {
 }
 
 void neoMatrix::setMode(e_patterns modeSetting) {
-    if ((modeSetting >= off) && (modeSetting < PATTERN_NUM)) {
+    //if ((modeSetting >= off) && (modeSetting < PATTERN_NUM)) {
         mode = modeSetting;
-    } else {
-        mode = off;
-    }
+//    } else {
+//        mode = off;
+//    }
 }
 
 void neoMatrix::setBrightness(uint8_t brightness) {
